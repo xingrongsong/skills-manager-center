@@ -979,6 +979,12 @@ class SkillsService {
     const config = await this.loadConfig();
     const agents = await this.buildAgents(config);
     const skills = new Map();
+    let normalizedLibraryRoot;
+    try {
+      normalizedLibraryRoot = normalizeForComparison(await fs.realpath(this.libraryDir));
+    } catch {
+      normalizedLibraryRoot = normalizeForComparison(this.libraryDir);
+    }
 
     const addEntry = (entry, agent = null) => {
       let skill = skills.get(entry.id);
@@ -1019,7 +1025,7 @@ class SkillsService {
           entry.kind === "link" &&
           !!entry.linkTarget &&
           normalizeForComparison(entry.linkTarget).startsWith(
-            `${normalizeForComparison(this.libraryDir)}${path.sep}`,
+            `${normalizedLibraryRoot}${path.sep}`,
           ),
       };
       skill.instances.push(instance);
